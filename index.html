@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هاتف رنيم</title>
+    <style>
+        /* * إعدادات الخطوط والألوان الأساسية */
+        :root {
+            --primary-color: #6a1b9a; /* بنفسجي غامق */
+            --accent-color: #f8bbd0; /* وردي خفيف */
+            --bg-dark: #121212;
+            --text-light: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --app-transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #202020;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        /* هيكل الهاتف الخارجي */
+        .phone-frame {
+            width: 320px;
+            height: 650px;
+            background: #000;
+            border-radius: 40px;
+            border: 8px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5), 0 0 50px rgba(106, 27, 154, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* الشاشة الداخلية وتحديث الخلفية */
+        .screen {
+            width: 100%;
+            height: 100%;
+            /* خلفية عصرية وجذابة (شبابية) */
+            background: radial-gradient(circle at 50% 120%, #4a0072, #000000),
+                        radial-gradient(circle at 100% 0%, #311b92, transparent 50%),
+                        linear-gradient(135deg, #12002b 0%, #000000 100%);
+            background-blend-mode: screen, normal;
+            position: relative;
+            border-radius: 30px;
+            overflow: hidden;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* شريط الحالة العلوي */
+        .status-bar {
+            height: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 100;
+            background: rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        /* النوتش */
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 25px;
+            background: #000;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            z-index: 101;
+        }
+
+        /* الشاشة الرئيسية والأيقونات */
+        .home-screen {
+            flex: 1;
+            padding: 60px 20px 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(4, auto);
+            gap: 20px;
+            align-content: start;
+            transition: var(--app-transition);
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .app-icon:active {
+            transform: scale(0.9);
+        }
+
+        .icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            color: white;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .app-name {
+            font-size: 11px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* ألوان الأيقونات */
+        .bg-msg { background: linear-gradient(135deg, #00c853, #1b5e20); }
+        .bg-music { background: linear-gradient(135deg, #f50057, #880e4f); }
+        .bg-notes { background: linear-gradient(135deg, #ffab00, #ff6f00); }
+        .bg-gallery { background: linear-gradient(135deg, #00b0ff, #01579b); }
+        .bg-weather { background: linear-gradient(135deg, #536dfe, #304ffe); }
+        .bg-clock { background: linear-gradient(135deg, #424242, #212121); }
+
+        /* واجهة التطبيق المفتوح */
+        .app-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #121212;
+            z-index: 50;
+            transform: scale(0.95);
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--app-transition);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px 60px;
+        }
+
+        .app-view.active {
+            transform: scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* رأس التطبيق مع زر الرجوع */
+        .app-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* تنسيق زر الرجوع الجديد */
+        .back-btn {
+            background: rgba(255,255,255,0.1);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .back-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .app-content {
+            flex: 1;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        /* تنسيقات المحتوى */
+        .message-bubble {
+            background: #333;
+            padding: 15px;
+            border-radius: 15px;
+            border-bottom-right-radius: 2px;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, #6a1b9a, #8e24aa);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .music-player {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .album-art {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(to right, #ff4081, #c51162);
+            margin: 0 auto 20px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .note-card {
+            background: #fff9c4;
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            transform: rotate(-1deg);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .photo-placeholder {
+            height: 100px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            text-align: center;
+            padding: 5px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: 0.3s;
+        }
+        .photo-placeholder:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.02);
+        }
+
+        /* مؤشر الصفحة الرئيسية */
+        .home-indicator {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            z-index: 200;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .home-indicator:hover {
+            background: #fff;
+            width: 130px;
+        }
+
+        /* --- شاشة القفل --- */
+        .lock-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4); /* تعتيم خفيف على الخلفية الأصلية */
+            backdrop-filter: blur(10px); /* تأثير ضبابي */
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 80px;
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            color: white;
+            text-align: center;
+        }
+
+        .lock-screen.unlocked {
+            transform: translateY(-100%);
+        }
+
+        .lock-time {
+            font-size: 64px;
+            font-weight: 200;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .lock-date {
+            font-size: 16px;
+            margin-top: -5px;
+            opacity: 0.9;
+            font-weight: normal;
+        }
+
+        .lock-notification {
+            margin-top: 40px;
+            width: 85%;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: right;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: pulse 3s infinite;
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .notif-title {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .notif-body {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .unlock-hint {
+            position: absolute;
+            bottom: 30px;
+            font-size: 12px;
+            opacity: 0.7;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .footer-info {
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+        .footer-info span {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-frame">
+        <div class="notch"></div>
+        <div class="screen">
+            <!-- شاشة القفل (جديد) -->
+            <div class="lock-screen" id="lockScreen" onclick="unlockPhone()">
+                <div style="margin-bottom: 10px;"><svg style="width:20px; height:20px;" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg></div>
+                <div class="lock-time" id="lock-time-display">12:00</div>
+                <div class="lock-date" id="lock-date-display">الخميس، 5 فبراير</div>
+
+                <!-- إشعار رومانسي -->
+                <div class="lock-notification">
+                    <div class="notif-header">
+                        <span>الرسائل</span>
+                        <span>الآن</span>
+                    </div>
+                    <div class="notif-title">قيس</div>
+                    <div class="notif-body">اشتقت لك يا رنيم.. افتحي الهاتف ❤️</div>
+                </div>
+
+                <div class="unlock-hint">اضغطي للفتح</div>
+                <div class="home-indicator" style="bottom: 15px;"></div>
+            </div>
+
+            <!-- شريط الحالة -->
+            <div class="status-bar">
+                <span id="clock-time">12:00</span>
+                <span>
+                    <svg style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" fill="white"/></svg>
+                    100%
+                </span>
+            </div>
+
+            <!-- الشاشة الرئيسية -->
+            <div class="home-screen" id="homeScreen">
+                <div class="app-icon" onclick="openApp('app-messages')">
+                    <div class="icon-box bg-msg">
+                        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+                    </div>
+                    <span class="app-name">غزل</span>
+                </div>
+                <div class="app-icon" onclick="openApp('app-music')">
+                    <div class="icon-box bg-music">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                    </div>
+                    <span class="app-name">صوتك</span>
+                </div>
+                <div class="app-icon" onclick="openApp('app-notes')">
+                    <div class="icon-box bg-notes">
+                        <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                    </div>
+                    <span class="app-name">فتنة</span>
+                </div>
+                <div class="app-icon" onclick="openApp('app-gallery')">
+                    <div class="icon-box bg-gallery">
+                        <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                    </div>
+                    <span class="app-name">ملامحك</span>
+                </div>
+                <div class="app-icon" onclick="openApp('app-weather')">
+                    <div class="icon-box bg-weather">
+                        <svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+                    </div>
+                    <span class="app-name">الجو</span>
+                </div>
+                <div class="app-icon" onclick="openApp('app-clock')">
+                    <div class="icon-box bg-clock">
+                        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    </div>
+                    <span class="app-name">مواعيدك</span>
+                </div>
+            </div>
+
+            <!-- التطبيقات -->
+
+            <!-- تطبيق الرسائل -->
+            <div class="app-view" id="app-messages">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <!-- سهم رجوع -->
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    تنبيهات الغزل
+                </div>
+                <div class="app-content">
+                    <div class="message-bubble">
+                        <small style="opacity:0.7">الآن</small><br>
+                        يا رنيم، وجهك يسبب أزمة مرور في شراييني.. خفي علينا شوي! 😉
+                    </div>
+                    <div class="message-bubble">
+                        <small style="opacity:0.7">منذ دقيقتين</small><br>
+                        يقولون القمر يغيب، بس أنتي قاعدة وتاركة له بس الليل.
+                    </div>
+                    <div class="message-bubble">
+                        <small style="opacity:0.7">أمس</small><br>
+                        اسمك "رنيم" لحاله قصيدة، كيف لو شافوا صاحبة الاسم؟
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الموسيقى -->
+            <div class="app-view" id="app-music">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    نغمة رنيم
+                </div>
+                <div class="app-content music-player">
+                    <div class="album-art">🎤</div>
+                    <h3>ضحكة رنيم</h3>
+                    <p style="opacity: 0.7; margin-bottom: 20px;">الأكثر استماعاً في قلبي</p>
+                    <div style="width: 80%; height: 4px; background: #555; margin: 0 auto 20px; border-radius: 2px; position: relative;">
+                        <div style="width: 60%; height: 100%; background: #ff4081; border-radius: 2px;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 30px; font-size: 24px;">
+                        <span>⏮️</span>
+                        <span>⏸️</span>
+                        <span>⏭️</span>
+                    </div>
+                    <p style="margin-top: 30px; font-style: italic; font-size: 14px; color: #aaa;">
+                        "لما تحكي، كل الأغاني الثانية تصير إزعاج."
+                    </p>
+                </div>
+            </div>
+
+            <!-- تطبيق الملاحظات -->
+            <div class="app-view" id="app-notes" style="background-color: #f0f0f0; color: #333;">
+                <div class="app-header" style="border-color: #ccc;">
+                    <div class="back-btn" onclick="closeApp()" style="background: rgba(0,0,0,0.1);">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    تفاصيل تسحرني
+                </div>
+                <div class="app-content">
+                    <div class="note-card">1. طريقة مشيتك الواثقة، يا أرض احفظي ما عليكِ.</div>
+                    <div class="note-card">2. كحلة عينك اللي تضيع قبيلة.</div>
+                    <div class="note-card">3. ذوقك في اللبس، دايماً غير.</div>
+                    <div class="note-card">4. لما تعصبي وتصيري أحلى.. كيف بتعمليها؟</div>
+                    <div class="note-card">5. رنيم.. باختصار: فتنة تمشي على قدمين.</div>
+                </div>
+            </div>
+
+            <!-- تطبيق المعرض -->
+            <div class="app-view" id="app-gallery">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    معرض الجمال
+                </div>
+                <div class="app-content gallery-grid">
+                    <div class="photo-placeholder">طلتك اليوم<br>🔥</div>
+                    <div class="photo-placeholder">سيلفي العيون<br>👀</div>
+                    <div class="photo-placeholder">أناقتك<br>👗</div>
+                    <div class="photo-placeholder">شعرك<br>💇‍♀️</div>
+                    <div class="photo-placeholder">ابتسامة قاتلة<br>🔫</div>
+                    <div class="photo-placeholder">رنيم وبس<br>💎</div>
+                    <div style="grid-column: span 2; padding: 10px; font-size: 14px; text-align: center; color: #aaa;">
+                        "الصور تظلمك، الطبيعة دايماً تكسب."
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الطقس -->
+            <div class="app-view" id="app-weather" style="background: linear-gradient(to bottom, #1a237e, #4a148c);">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    النشرة الجوية
+                </div>
+                <div class="app-content" style="text-align: center; padding-top: 40px;">
+                    <div style="font-size: 60px;">☀️</div>
+                    <h1 style="font-size: 30px; margin: 10px 0;">مشمس ومشرق</h1>
+                    <p>لأنك صحيتي</p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; margin-top: 20px;">
+                        <p><strong>التوقعات:</strong></p>
+                        <p>ارتفاع حاد في دقات القلب عند رؤيتك.</p>
+                        <p>غيوم من الغيرة تبعد عنك.</p>
+                        <p>جاذبية رنيم: عالية جداً.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الساعة -->
+            <div class="app-view" id="app-clock">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    التوقيت
+                </div>
+                <div class="app-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 70%;">
+                    <div id="big-clock" style="font-size: 50px; font-weight: 300; letter-spacing: 2px;">00:00</div>
+                    <p style="margin-top: 10px; color: var(--accent-color);">بتوقيت شوفتك</p>
+                    <div style="margin-top: 40px; text-align: center; padding: 20px;">
+                        <p>الساعة الآن: وقت تدللي نفسك.</p>
+                        <p>الدقيقة معك تسوى سنة.</p>
+                        <p>متى موعدنا الجاي؟ 😉</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الموسيقى -->
+            <div class="app-view" id="app-music">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    مشغل القلب
+                </div>
+                <div class="app-content music-player">
+                    <div class="album-art">🎵</div>
+                    <h3>سيمفونية رنيم</h3>
+                    <p style="opacity: 0.7; margin-bottom: 20px;">الفنان: دقات قلبي</p>
+                    <div style="width: 80%; height: 4px; background: #555; margin: 0 auto 20px; border-radius: 2px; position: relative;">
+                        <div style="width: 40%; height: 100%; background: #ff4081; border-radius: 2px;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 30px; font-size: 24px;">
+                        <span>⏮️</span>
+                        <span>⏸️</span>
+                        <span>⏭️</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الملاحظات -->
+            <div class="app-view" id="app-notes" style="background-color: #f0f0f0; color: #333;">
+                <div class="app-header" style="border-color: #ccc;">
+                    <div class="back-btn" onclick="closeApp()" style="background: rgba(0,0,0,0.1);">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    أسباب حبي لكِ
+                </div>
+                <div class="app-content">
+                    <div class="note-card">1. ضحكتك التي تعيد ترتيب فوضى العالم.</div>
+                    <div class="note-card">2. الطريقة التي تنطقين بها اسمي.</div>
+                    <div class="note-card">3. ذكاؤكِ الذي يبهرني في كل نقاش.</div>
+                    <div class="note-card">4. أنكِ رنيم... وكفى بذلك سببًا.</div>
+                    <div class="note-card">5. حتى صمتكِ معي... موسيقى.</div>
+                </div>
+            </div>
+
+            <!-- تطبيق المعرض -->
+            <div class="app-view" id="app-gallery">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    أجمل اللقطات
+                </div>
+                <div class="app-content gallery-grid">
+                    <div class="photo-placeholder">أول لقاء<br>✨</div>
+                    <div class="photo-placeholder">ابتسامتك الخجولة<br>💖</div>
+                    <div class="photo-placeholder">نظرة عينيك<br>👁️</div>
+                    <div class="photo-placeholder">يدنا سويًا<br>🤝</div>
+                    <div class="photo-placeholder">أجمل صدفة<br>🎲</div>
+                    <div class="photo-placeholder">أنتِ<br>👑</div>
+                    <div style="grid-column: span 2; padding: 10px; font-size: 14px; text-align: center; color: #aaa;">
+                        "عيناكِ هما المعرض الوحيد الذي أود أن أتوه فيه."
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الطقس -->
+            <div class="app-view" id="app-weather" style="background: linear-gradient(to bottom, #1a237e, #4a148c);">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    طقس المشاعر
+                </div>
+                <div class="app-content" style="text-align: center; padding-top: 40px;">
+                    <div style="font-size: 60px;">❤️</div>
+                    <h1 style="font-size: 40px; margin: 10px 0;">دافئ جدًا</h1>
+                    <p>بسبب قربك</p>
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; margin-top: 20px;">
+                        <p><strong>التوقعات:</strong></p>
+                        <p>هطول أمطار من الشوق الغزير.</p>
+                        <p>رياح محملة بعبير عطرك.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تطبيق الساعة -->
+            <div class="app-view" id="app-clock">
+                <div class="app-header">
+                    <div class="back-btn" onclick="closeApp()">
+                        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                    </div>
+                    الزمن
+                </div>
+                <div class="app-content" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 70%;">
+                    <div id="big-clock" style="font-size: 50px; font-weight: 300; letter-spacing: 2px;">00:00</div>
+                    <p style="margin-top: 10px; color: var(--accent-color);">توقيت العشق</p>
+                    <div style="margin-top: 40px; text-align: center; padding: 20px;">
+                        <p>الوقت يتوقف تمامًا عندما أراكِ،</p>
+                        <p>ويمضي كدهرٍ عندما تغيبين.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-indicator" onclick="closeApp()"></div>
+        </div>
+    </div>
+
+    <div class="footer-info">
+        صُمم بحب 💙<br>
+        إعداد: <span>قيس جازي</span>
+    </div>
+
+    <script>
+        // دالة لفتح قفل الهاتف
+        function unlockPhone() {
+            document.getElementById('lockScreen').classList.add('unlocked');
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            
+            // تحديث الوقت في شريط الحالة
+            document.getElementById('clock-time').textContent = timeString;
+            
+            // تحديث الوقت في شاشة القفل
+            const lockTime = document.getElementById('lock-time-display');
+            if(lockTime) lockTime.textContent = timeString;
+
+            // تحديث الوقت في تطبيق الساعة
+            const bigClock = document.getElementById('big-clock');
+            if (bigClock) bigClock.textContent = timeString;
+
+            // تحديث التاريخ في شاشة القفل
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('ar-EG', options);
+            const lockDate = document.getElementById('lock-date-display');
+            if(lockDate) lockDate.textContent = dateString;
+        }
+
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function openApp(appId) {
+            const apps = document.querySelectorAll('.app-view');
+            apps.forEach(app => app.classList.remove('active'));
+            const selectedApp = document.getElementById(appId);
+            if (selectedApp) selectedApp.classList.add('active');
+        }
+
+        function closeApp() {
+            const apps = document.querySelectorAll('.app-view');
+            apps.forEach(app => app.classList.remove('active'));
+        }
+    </script>
+</body>
+</html>
+
+
